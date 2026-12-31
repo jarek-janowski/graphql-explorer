@@ -1,0 +1,5 @@
+export const STATUS_COLORS: Record<string, string> = {
+  alive: "bg-emerald-500",
+  dead: "bg-red-500",
+};
+export const DEFAULT_STATUS_COLOR = "bg-zinc-500";

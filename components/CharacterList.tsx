@@ -1,15 +1,10 @@
 "use client";
 
 import { GET_CHARACTERS } from "@/graphql/queries";
+import { DEFAULT_STATUS_COLOR, STATUS_COLORS } from "@/lib/statusColors";
 import { useQuery } from "@apollo/client/react";
 import { useState } from "react";
 import type { ComponentProps } from "react";
-
-const STATUS_COLORS: Record<string, string> = {
-  alive: "bg-emerald-500",
-  dead: "bg-red-500",
-};
-const DEFAULT_STATUS_COLOR = "bg-zinc-500";
 
 const NavigationButton = (props: ComponentProps<"button">) => {
   return (

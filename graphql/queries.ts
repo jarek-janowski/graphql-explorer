@@ -1,13 +1,30 @@
-import { gql, TypedDocumentNode } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 
 type Character = {
-  id: string | number;
+  id: string;
   name: string;
   status: string;
   species: string;
   image: string;
 };
-type Data = {
+
+type Place = {
+  name: string;
+};
+
+type Episode = {
+  id: string;
+  name: string;
+  episode: string;
+};
+
+type TCharacterDetails = Character & {
+  gender: string;
+  origin: Place;
+  location: Place;
+  episode: Episode[];
+};
+type CharactersData = {
   characters: {
     results: Character[];
     info: {
@@ -16,6 +33,10 @@ type Data = {
       next: number | null;
     };
   };
+};
+
+type CharacterData = {
+  character: TCharacterDetails | null;
 };
 
 export const CHARACTER_FIELDS = gql`
@@ -28,8 +49,11 @@ export const CHARACTER_FIELDS = gql`
   }
 `;
 
-export const GET_CHARACTERS: TypedDocumentNode<Data, { page: number }> = gql`
-  query GetCharacter($page: Int) {
+export const GET_CHARACTERS: TypedDocumentNode<
+  CharactersData,
+  { page: number }
+> = gql`
+  query GetCharacters($page: Int) {
     characters(page: $page) {
       results {
         ...CharacterFields
@@ -43,3 +67,25 @@ export const GET_CHARACTERS: TypedDocumentNode<Data, { page: number }> = gql`
   }
   ${CHARACTER_FIELDS}
 `;
+
+export const GET_CHARACTER: TypedDocumentNode<CharacterData, { id: string }> =
+  gql`
+    query GetCharacter($id: ID!) {
+      character(id: $id) {
+        ...CharacterFields
+        gender
+        origin {
+          name
+        }
+        location {
+          name
+        }
+        episode {
+          id
+          name
+          episode
+        }
+      }
+    }
+    ${CHARACTER_FIELDS}
+  `;
