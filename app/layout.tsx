@@ -14,8 +14,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GraphQL Explorer",
-  description: "Learn basics of GraphQL with Rick and Morty API",
+  title: {
+    template: "%s | GraphQL Explorer",
+    default: "GraphQL Explorer",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

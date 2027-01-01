@@ -5,6 +5,27 @@ import Link from "next/link";
 import { DEFAULT_STATUS_COLOR, STATUS_COLORS } from "@/lib/statusColors";
 import React from "react";
 import { parsePage } from "@/lib/parsePage";
+import type { Metadata } from "next";
+
+async function getCharacter(id: string) {
+  const { data } = await query({ query: GET_CHARACTER, variables: { id } });
+  return data?.character;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const character = await getCharacter(id);
+  if (!character) return { title: "Nie znaleziono postaci" };
+  return {
+    title: character.name,
+    description: `${character.species} · ${character.status} · ${character.location.name}`,
+    openGraph: { images: character.image },
+  };
+}
 
 export default async function CharacterPage({
   params,
@@ -15,11 +36,9 @@ export default async function CharacterPage({
 }) {
   const { id } = await params;
   const { page } = await searchParams;
-  const { data } = await query({ query: GET_CHARACTER, variables: { id } });
+  const character = await getCharacter(id);
 
   const parsedPage = parsePage(page);
-
-  const character = data?.character;
 
   if (!character) notFound();
 
