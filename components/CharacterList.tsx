@@ -5,6 +5,7 @@ import { DEFAULT_STATUS_COLOR, STATUS_COLORS } from "@/lib/statusColors";
 import { useQuery } from "@apollo/client/react";
 import { useState } from "react";
 import type { ComponentProps } from "react";
+import Link from "next/link";
 
 const NavigationButton = (props: ComponentProps<"button">) => {
   return (
@@ -35,25 +36,28 @@ const CharacterList = () => {
         className={`grid grid-cols-2 gap-4 md:grid-cols-4 ${loading ? "opacity-50" : ""}`}
       >
         {results.map((c) => (
-          <li
-            key={c.id}
-            className="bg-zinc-900 border border-zinc-800 rounded-xl p-3 transition duration-150 hover:border-zinc-600 hover:-translate-y-0.5 "
-          >
-            <img
-              src={c.image}
-              alt={c.name}
-              className="rounded"
-              loading="lazy"
-            />
-            <p className="mt-2 font-semibold text-zinc-100">{c.name}</p>
-            <p className="text-sm text-zinc-400">
-              <span
-                className={`inline-block size-2 rounded-full ${
-                  STATUS_COLORS[c.status.toLowerCase()] ?? DEFAULT_STATUS_COLOR
-                }`}
-              />{" "}
-              {c.status} · {c.species}
-            </p>
+          <li key={c.id}>
+            <Link
+              href={`/character/${c.id}`}
+              className="block h-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 transition duration-150 hover:border-zinc-600 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+            >
+              <img
+                src={c.image}
+                alt={c.name}
+                className="rounded"
+                loading="lazy"
+              />
+              <p className="mt-2 font-semibold text-zinc-100">{c.name}</p>
+              <p className="text-sm text-zinc-400">
+                <span
+                  className={`inline-block size-2 rounded-full ${
+                    STATUS_COLORS[c.status.toLowerCase()] ??
+                    DEFAULT_STATUS_COLOR
+                  }`}
+                />{" "}
+                {c.status} · {c.species}
+              </p>
+            </Link>
           </li>
         ))}
       </ul>
@@ -66,7 +70,7 @@ const CharacterList = () => {
           ← Poprzednia
         </NavigationButton>
         <span className="text-zinc-400">
-          Strona <span className="text-zinc-100 font-bold">{page} </span> z{" "}
+          Strona <span className="font-bold text-zinc-100">{page}</span> z{" "}
           {info.pages}
         </span>
         <NavigationButton

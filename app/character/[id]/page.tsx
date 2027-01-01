@@ -69,8 +69,8 @@ export default async function CharacterPage({
               key={ep.id}
               className="bg-zinc-900 border border-zinc-800 rounded-xl p-3"
             >
-              <span className="block text-zinc-400 text-xs">{ep.episode}</span>{" "}
-              {ep.name}
+              <span className="block text-xs text-zinc-400">{ep.episode}</span>
+              <span className="text-sm">{ep.name}</span>
             </li>
           ))}
         </ul>
