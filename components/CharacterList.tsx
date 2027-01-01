@@ -4,6 +4,7 @@ import { GET_CHARACTERS } from "@/graphql/queries";
 import { buildListUrl, buildQuery } from "@/lib/listUrl";
 import { DEFAULT_STATUS_COLOR, STATUS_COLORS } from "@/lib/statusColors";
 import { useQuery } from "@apollo/client/react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ComponentProps } from "react";
@@ -58,17 +59,20 @@ const CharacterList = ({ page, name, status }: Props) => {
       <ul
         className={`grid grid-cols-2 gap-4 md:grid-cols-4 ${loading ? "opacity-50" : ""}`}
       >
-        {results.map((c) => (
+        {results.map((c, i) => (
           <li key={c.id}>
             <Link
               href={`/character/${c.id}${buildQuery({ page, name, status })}`}
               className="block h-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 transition duration-150 hover:border-zinc-600 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
             >
-              <img
+              <Image
+                width={300}
+                height={300}
+                sizes="(min-width: 768px) 25vw, 50vw"
+                loading={i < 4 ? "eager" : "lazy"}
                 src={c.image}
                 alt={c.name}
                 className="rounded"
-                loading="lazy"
               />
               <p className="mt-2 font-semibold text-zinc-100">{c.name}</p>
               <p className="text-sm text-zinc-400">

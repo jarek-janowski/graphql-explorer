@@ -7,6 +7,7 @@ import React from "react";
 import { parsePage } from "@/lib/parsePage";
 import type { Metadata } from "next";
 import { buildListUrl, parseStatus } from "@/lib/listUrl";
+import Image from "next/image";
 
 async function getCharacter(id: string) {
   const { data } = await query({ query: GET_CHARACTER, variables: { id } });
@@ -63,7 +64,10 @@ export default async function CharacterPage({
         ← Wróć do listy
       </Link>
       <section className="flex flex-col md:flex-row gap-6">
-        <img
+        <Image
+          width={256}
+          height={256}
+          preload
           className="w-64 h-64 rounded-xl object-cover shrink-0"
           src={character.image}
           alt={character.name}
