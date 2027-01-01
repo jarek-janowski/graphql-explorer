@@ -8,6 +8,11 @@ type Character = {
   image: string;
 };
 
+type CharacterFilter = {
+  name?: string;
+  status?: string;
+};
+
 type Place = {
   name: string;
 };
@@ -51,10 +56,10 @@ export const CHARACTER_FIELDS = gql`
 
 export const GET_CHARACTERS: TypedDocumentNode<
   CharactersData,
-  { page: number }
+  { page: number; filter?: CharacterFilter }
 > = gql`
-  query GetCharacters($page: Int) {
-    characters(page: $page) {
+  query GetCharacters($page: Int, $filter: FilterCharacter) {
+    characters(page: $page, filter: $filter) {
       results {
         ...CharacterFields
       }

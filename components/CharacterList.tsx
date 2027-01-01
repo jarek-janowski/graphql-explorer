@@ -1,15 +1,17 @@
 "use client";
 
 import { GET_CHARACTERS } from "@/graphql/queries";
+import { buildListUrl, buildQuery } from "@/lib/listUrl";
 import { DEFAULT_STATUS_COLOR, STATUS_COLORS } from "@/lib/statusColors";
 import { useQuery } from "@apollo/client/react";
-import { useState } from "react";
-import type { ComponentProps } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { ComponentProps } from "react";
 
 type Props = {
   page: number;
+  name?: string;
+  status?: string;
 };
 
 const NavigationButton = (props: ComponentProps<"button">) => {
@@ -22,9 +24,9 @@ const NavigationButton = (props: ComponentProps<"button">) => {
   );
 };
 
-const CharacterList = ({ page }: Props) => {
+const CharacterList = ({ page, name, status }: Props) => {
   const { data, loading, error, previousData } = useQuery(GET_CHARACTERS, {
-    variables: { page },
+    variables: { page, filter: { name, status } },
   });
   const router = useRouter();
 
@@ -38,13 +40,15 @@ const CharacterList = ({ page }: Props) => {
   if (results.length === 0) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-zinc-400">Nie ma takiej strony.</p>
-        <Link
-          href="/?page=1"
-          className="text-sm text-emerald-400 hover:text-emerald-300"
-        >
-          ← Wróć na pierwszą stronę
-        </Link>
+        <p className="text-zinc-400">Brak wyników.</p>
+        {page > 1 ? (
+          <Link
+            href={buildListUrl({ name, status })}
+            className="text-sm text-emerald-400 hover:text-emerald-300"
+          >
+            ← Wróć na pierwszą stronę
+          </Link>
+        ) : null}
       </div>
     );
   }
@@ -57,7 +61,7 @@ const CharacterList = ({ page }: Props) => {
         {results.map((c) => (
           <li key={c.id}>
             <Link
-              href={`/character/${c.id}?page=${page}`}
+              href={`/character/${c.id}${buildQuery({ page, name, status })}`}
               className="block h-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 transition duration-150 hover:border-zinc-600 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
             >
               <img
@@ -84,7 +88,10 @@ const CharacterList = ({ page }: Props) => {
       <div className="mt-6 flex items-center gap-4">
         <NavigationButton
           disabled={!info.prev || loading}
-          onClick={() => info.prev && router.push(`/?page=${info.prev}`)}
+          onClick={() =>
+            info.prev &&
+            router.push(buildListUrl({ page: info.prev, name, status }))
+          }
         >
           ← Poprzednia
         </NavigationButton>
@@ -94,7 +101,10 @@ const CharacterList = ({ page }: Props) => {
         </span>
         <NavigationButton
           disabled={!info.next || loading}
-          onClick={() => info.next && router.push(`/?page=${info.next}`)}
+          onClick={() =>
+            info.next &&
+            router.push(buildListUrl({ page: info.next, name, status }))
+          }
         >
           Następna →
         </NavigationButton>

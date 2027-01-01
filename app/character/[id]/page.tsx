@@ -6,6 +6,7 @@ import { DEFAULT_STATUS_COLOR, STATUS_COLORS } from "@/lib/statusColors";
 import React from "react";
 import { parsePage } from "@/lib/parsePage";
 import type { Metadata } from "next";
+import { buildListUrl, parseStatus } from "@/lib/listUrl";
 
 async function getCharacter(id: string) {
   const { data } = await query({ query: GET_CHARACTER, variables: { id } });
@@ -32,13 +33,14 @@ export default async function CharacterPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; name?: string; status?: string }>;
 }) {
   const { id } = await params;
-  const { page } = await searchParams;
+  const { page, name, status } = await searchParams;
   const character = await getCharacter(id);
 
   const parsedPage = parsePage(page);
+  const parsedStatus = parseStatus(status);
 
   if (!character) notFound();
 
@@ -56,7 +58,7 @@ export default async function CharacterPage({
     <main className="max-w-5xl mx-auto p-6 flex flex-col gap-8">
       <Link
         className="text-sm text-zinc-400 hover:text-zinc-200"
-        href={`/?page=${parsedPage}`}
+        href={buildListUrl({ page: parsedPage, name, status: parsedStatus })}
       >
         ← Wróć do listy
       </Link>
