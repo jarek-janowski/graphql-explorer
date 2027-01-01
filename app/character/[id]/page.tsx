@@ -4,14 +4,20 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { DEFAULT_STATUS_COLOR, STATUS_COLORS } from "@/lib/statusColors";
 import React from "react";
+import { parsePage } from "@/lib/parsePage";
 
 export default async function CharacterPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
   const { id } = await params;
+  const { page } = await searchParams;
   const { data } = await query({ query: GET_CHARACTER, variables: { id } });
+
+  const parsedPage = parsePage(page);
 
   const character = data?.character;
 
@@ -29,7 +35,10 @@ export default async function CharacterPage({
 
   return (
     <main className="max-w-5xl mx-auto p-6 flex flex-col gap-8">
-      <Link className="text-sm text-zinc-400 hover:text-zinc-200" href="/">
+      <Link
+        className="text-sm text-zinc-400 hover:text-zinc-200"
+        href={`/?page=${parsedPage}`}
+      >
         ← Wróć do listy
       </Link>
       <section className="flex flex-col md:flex-row gap-6">
