@@ -1,8 +1,9 @@
 "use client";
 
+import { CharacterFieldsFragment } from "@/gql/graphql";
 import { GET_CHARACTERS } from "@/graphql/queries";
 import { buildListUrl, buildQuery } from "@/lib/listUrl";
-import { DEFAULT_STATUS_COLOR, STATUS_COLORS } from "@/lib/statusColors";
+import { getStatusColor } from "@/lib/statusColors";
 import { useQuery } from "@apollo/client/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,9 +37,13 @@ const CharacterList = ({ page, name, status }: Props) => {
   if (error) return <p className="text-red-600">Błąd: {error.message}</p>;
   if (!charactersData) return <p>Ładowanie…</p>;
 
-  const { info, results } = charactersData.characters;
+  const characters = (charactersData.characters?.results ?? []).filter(
+    (c): c is CharacterFieldsFragment & { id: string } => c?.id != null,
+  );
 
-  if (results.length === 0) {
+  const info = charactersData.characters?.info;
+
+  if (!characters || characters.length === 0) {
     return (
       <div className="flex flex-col items-start gap-3">
         <p className="text-zinc-400">Brak wyników.</p>
@@ -59,28 +64,33 @@ const CharacterList = ({ page, name, status }: Props) => {
       <ul
         className={`grid grid-cols-2 gap-4 md:grid-cols-4 ${loading ? "opacity-50" : ""}`}
       >
-        {results.map((c, i) => (
+        {characters.map((c, i) => (
           <li key={c.id}>
             <Link
               href={`/character/${c.id}${buildQuery({ page, name, status })}`}
               className="block h-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 transition duration-150 hover:border-zinc-600 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
             >
-              <Image
-                width={300}
-                height={300}
-                sizes="(min-width: 768px) 25vw, 50vw"
-                loading={i < 4 ? "eager" : "lazy"}
-                src={c.image}
-                alt={c.name}
-                className="rounded"
-              />
-              <p className="mt-2 font-semibold text-zinc-100">{c.name}</p>
+              {c.image ? (
+                <Image
+                  width={300}
+                  height={300}
+                  sizes="(min-width: 768px) 25vw, 50vw"
+                  loading={i < 4 ? "eager" : "lazy"}
+                  src={c.image}
+                  alt={c.name ?? ""}
+                  className="rounded"
+                />
+              ) : (
+                <div className="aspect-square w-full rounded bg-zinc-800 flex items-center justify-center text-xs text-zinc-500">
+                  Brak zdjęcia
+                </div>
+              )}
+              <p className="mt-2 font-semibold text-zinc-100">
+                {c.name ?? "Nieznana postać"}
+              </p>
               <p className="text-sm text-zinc-400">
                 <span
-                  className={`inline-block size-2 rounded-full ${
-                    STATUS_COLORS[c.status.toLowerCase()] ??
-                    DEFAULT_STATUS_COLOR
-                  }`}
+                  className={`inline-block size-2 rounded-full ${getStatusColor(c.status)}`}
                 />{" "}
                 {c.status} · {c.species}
               </p>
@@ -91,9 +101,9 @@ const CharacterList = ({ page, name, status }: Props) => {
 
       <div className="mt-6 flex items-center gap-4">
         <NavigationButton
-          disabled={!info.prev || loading}
+          disabled={!info?.prev || loading}
           onClick={() =>
-            info.prev &&
+            info?.prev &&
             router.push(buildListUrl({ page: info.prev, name, status }))
           }
         >
@@ -101,12 +111,12 @@ const CharacterList = ({ page, name, status }: Props) => {
         </NavigationButton>
         <span className="text-zinc-400">
           Strona <span className="font-bold text-zinc-100">{page}</span> z{" "}
-          {info.pages}
+          {info?.pages ?? "?"}
         </span>
         <NavigationButton
-          disabled={!info.next || loading}
+          disabled={!info?.next || loading}
           onClick={() =>
-            info.next &&
+            info?.next &&
             router.push(buildListUrl({ page: info.next, name, status }))
           }
         >
