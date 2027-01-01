@@ -1,4 +1,4 @@
-import { query } from "@/app/ApolloClient";
+import { query } from "@/lib/apollo/ApolloClient";
 import { GET_CHARACTER } from "@/graphql/queries";
 import { buildListUrl, parseStatus } from "@/lib/listUrl";
 import { parsePage } from "@/lib/parsePage";
@@ -7,10 +7,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import React from "react";
+import { Fragment } from "react";
 
 async function getCharacter(id: string) {
-  const { data } = await query({ query: GET_CHARACTER, variables: { id } });
+  const { data } = await query({
+    query: GET_CHARACTER,
+    variables: { id, withEpisodes: true },
+  });
   return data?.character;
 }
 
@@ -44,6 +47,10 @@ export default async function CharacterPage({
   const parsedStatus = parseStatus(status);
 
   if (!character) notFound();
+
+  const episodes = (character.episode ?? []).filter(
+    (ep): ep is NonNullable<typeof ep> & { id: string } => ep?.id != null,
+  );
 
   const details = [
     {
@@ -90,32 +97,30 @@ export default async function CharacterPage({
           </p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             {details.map(({ label, value }) => (
-              <React.Fragment key={label}>
+              <Fragment key={label}>
                 <dt className="text-zinc-400">{label}</dt>
                 <dd>{value}</dd>
-              </React.Fragment>
+              </Fragment>
             ))}
           </dl>
         </div>
       </section>
       <section>
         <h2 className="text-xl font-semibold mb-3">
-          Odcinki ({character.episode.length})
+          Odcinki ({episodes.length})
         </h2>
         <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-          {character.episode.map((ep) =>
-            ep?.episode && ep.name ? (
-              <li
-                key={ep.id}
-                className="bg-zinc-900 border border-zinc-800 rounded-xl p-3"
-              >
-                <span className="block text-xs text-zinc-400">
-                  {ep.episode}
-                </span>
-                <span className="text-sm">{ep.name}</span>
-              </li>
-            ) : null,
-          )}
+          {episodes.map((ep) => (
+            <li
+              key={ep.id}
+              className="bg-zinc-900 border border-zinc-800 rounded-xl p-3"
+            >
+              <span className="block text-xs text-zinc-400">
+                {ep.episode ?? "-"}
+              </span>
+              <span className="text-sm">{ep.name ?? "Bez tytułu"}</span>
+            </li>
+          ))}
         </ul>
       </section>
     </main>

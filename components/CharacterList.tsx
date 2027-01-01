@@ -16,7 +16,7 @@ type Props = {
   status?: string;
 };
 
-const NavigationButton = (props: ComponentProps<"button">) => {
+function NavigationButton(props: ComponentProps<"button">) {
   return (
     <button
       className="px-4 py-2 text-sm font-medium bg-zinc-900 border border-zinc-700 rounded-md enabled:hover:bg-zinc-800 enabled:hover:border-zinc-500 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
@@ -24,9 +24,9 @@ const NavigationButton = (props: ComponentProps<"button">) => {
       {...props}
     />
   );
-};
+}
 
-const CharacterList = ({ page, name, status }: Props) => {
+export default function CharacterList({ page, name, status }: Props) {
   const { data, loading, error, previousData } = useQuery(GET_CHARACTERS, {
     variables: { page, filter: { name, status } },
   });
@@ -34,7 +34,7 @@ const CharacterList = ({ page, name, status }: Props) => {
 
   const charactersData = data ?? previousData;
 
-  if (error) return <p className="text-red-600">Błąd: {error.message}</p>;
+  if (error) return <p className="text-red-400">Błąd: {error.message}</p>;
   if (!charactersData) return <p>Ładowanie…</p>;
 
   const characters = (charactersData.characters?.results ?? []).filter(
@@ -125,6 +125,4 @@ const CharacterList = ({ page, name, status }: Props) => {
       </div>
     </div>
   );
-};
-
-export default CharacterList;
+}

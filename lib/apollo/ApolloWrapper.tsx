@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { HttpLink } from "@apollo/client";
 import {
   ApolloNextAppProvider,
@@ -14,7 +15,7 @@ function makeClient() {
   });
 }
 
-export function ApolloWrapper({ children }: { children: React.ReactNode }) {
+export function ApolloWrapper({ children }: { children: ReactNode }) {
   return (
     <ApolloNextAppProvider makeClient={makeClient}>
       {children}

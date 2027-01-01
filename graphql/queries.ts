@@ -26,7 +26,7 @@ export const GET_CHARACTERS = graphql(`
 `);
 
 export const GET_CHARACTER = graphql(`
-  query GetCharacter($id: ID!) {
+  query GetCharacter($id: ID!, $withEpisodes: Boolean!) {
     character(id: $id) {
       ...CharacterFields
       gender
@@ -36,10 +36,40 @@ export const GET_CHARACTER = graphql(`
       location {
         name
       }
-      episode {
+      episode @include(if: $withEpisodes) {
         id
         name
         episode
+      }
+    }
+  }
+`);
+
+export const GET_STATS = graphql(`
+  query GetStats {
+    allCharacters: characters {
+      info {
+        count
+      }
+    }
+    alive: characters(filter: { status: "alive" }) {
+      info {
+        count
+      }
+    }
+    dead: characters(filter: { status: "dead" }) {
+      info {
+        count
+      }
+    }
+    episodes {
+      info {
+        count
+      }
+    }
+    locations {
+      info {
+        count
       }
     }
   }

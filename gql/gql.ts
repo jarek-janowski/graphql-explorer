@@ -16,12 +16,14 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
 type Documents = {
     "\n  fragment CharacterFields on Character {\n    id\n    name\n    status\n    species\n    image\n  }\n": typeof types.CharacterFieldsFragmentDoc,
     "\n  query GetCharacters($page: Int, $filter: FilterCharacter) {\n    characters(page: $page, filter: $filter) {\n      results {\n        ...CharacterFields\n      }\n      info {\n        pages\n        next\n        prev\n      }\n    }\n  }\n": typeof types.GetCharactersDocument,
-    "\n  query GetCharacter($id: ID!) {\n    character(id: $id) {\n      ...CharacterFields\n      gender\n      origin {\n        name\n      }\n      location {\n        name\n      }\n      episode {\n        id\n        name\n        episode\n      }\n    }\n  }\n": typeof types.GetCharacterDocument,
+    "\n  query GetCharacter($id: ID!, $withEpisodes: Boolean!) {\n    character(id: $id) {\n      ...CharacterFields\n      gender\n      origin {\n        name\n      }\n      location {\n        name\n      }\n      episode @include(if: $withEpisodes) {\n        id\n        name\n        episode\n      }\n    }\n  }\n": typeof types.GetCharacterDocument,
+    "\n  query GetStats {\n    allCharacters: characters {\n      info {\n        count\n      }\n    }\n    alive: characters(filter: { status: \"alive\" }) {\n      info {\n        count\n      }\n    }\n    dead: characters(filter: { status: \"dead\" }) {\n      info {\n        count\n      }\n    }\n    episodes {\n      info {\n        count\n      }\n    }\n    locations {\n      info {\n        count\n      }\n    }\n  }\n": typeof types.GetStatsDocument,
 };
 const documents: Documents = {
     "\n  fragment CharacterFields on Character {\n    id\n    name\n    status\n    species\n    image\n  }\n": types.CharacterFieldsFragmentDoc,
     "\n  query GetCharacters($page: Int, $filter: FilterCharacter) {\n    characters(page: $page, filter: $filter) {\n      results {\n        ...CharacterFields\n      }\n      info {\n        pages\n        next\n        prev\n      }\n    }\n  }\n": types.GetCharactersDocument,
-    "\n  query GetCharacter($id: ID!) {\n    character(id: $id) {\n      ...CharacterFields\n      gender\n      origin {\n        name\n      }\n      location {\n        name\n      }\n      episode {\n        id\n        name\n        episode\n      }\n    }\n  }\n": types.GetCharacterDocument,
+    "\n  query GetCharacter($id: ID!, $withEpisodes: Boolean!) {\n    character(id: $id) {\n      ...CharacterFields\n      gender\n      origin {\n        name\n      }\n      location {\n        name\n      }\n      episode @include(if: $withEpisodes) {\n        id\n        name\n        episode\n      }\n    }\n  }\n": types.GetCharacterDocument,
+    "\n  query GetStats {\n    allCharacters: characters {\n      info {\n        count\n      }\n    }\n    alive: characters(filter: { status: \"alive\" }) {\n      info {\n        count\n      }\n    }\n    dead: characters(filter: { status: \"dead\" }) {\n      info {\n        count\n      }\n    }\n    episodes {\n      info {\n        count\n      }\n    }\n    locations {\n      info {\n        count\n      }\n    }\n  }\n": types.GetStatsDocument,
 };
 
 /**
@@ -49,7 +51,11 @@ export function graphql(source: "\n  query GetCharacters($page: Int, $filter: Fi
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query GetCharacter($id: ID!) {\n    character(id: $id) {\n      ...CharacterFields\n      gender\n      origin {\n        name\n      }\n      location {\n        name\n      }\n      episode {\n        id\n        name\n        episode\n      }\n    }\n  }\n"): (typeof documents)["\n  query GetCharacter($id: ID!) {\n    character(id: $id) {\n      ...CharacterFields\n      gender\n      origin {\n        name\n      }\n      location {\n        name\n      }\n      episode {\n        id\n        name\n        episode\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  query GetCharacter($id: ID!, $withEpisodes: Boolean!) {\n    character(id: $id) {\n      ...CharacterFields\n      gender\n      origin {\n        name\n      }\n      location {\n        name\n      }\n      episode @include(if: $withEpisodes) {\n        id\n        name\n        episode\n      }\n    }\n  }\n"): (typeof documents)["\n  query GetCharacter($id: ID!, $withEpisodes: Boolean!) {\n    character(id: $id) {\n      ...CharacterFields\n      gender\n      origin {\n        name\n      }\n      location {\n        name\n      }\n      episode @include(if: $withEpisodes) {\n        id\n        name\n        episode\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query GetStats {\n    allCharacters: characters {\n      info {\n        count\n      }\n    }\n    alive: characters(filter: { status: \"alive\" }) {\n      info {\n        count\n      }\n    }\n    dead: characters(filter: { status: \"dead\" }) {\n      info {\n        count\n      }\n    }\n    episodes {\n      info {\n        count\n      }\n    }\n    locations {\n      info {\n        count\n      }\n    }\n  }\n"): (typeof documents)["\n  query GetStats {\n    allCharacters: characters {\n      info {\n        count\n      }\n    }\n    alive: characters(filter: { status: \"alive\" }) {\n      info {\n        count\n      }\n    }\n    dead: characters(filter: { status: \"dead\" }) {\n      info {\n        count\n      }\n    }\n    episodes {\n      info {\n        count\n      }\n    }\n    locations {\n      info {\n        count\n      }\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};
